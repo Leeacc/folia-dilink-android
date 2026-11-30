@@ -6,6 +6,7 @@ const { createPrivateStorage } = require('./privateStorage.cjs');
 const { createKugouApiBridge } = require('./kugou/kugouApiBridge.cjs');
 const { createQishuiApiBridge } = require('./qishui/qishuiApiBridge.cjs');
 const { createPrivateStore } = require('./privateStore.cjs');
+const { requestKugouPlain } = require('./kugouPlain.cjs');
 
 require('./compat.cjs').installUtf8DecoderCompat();
 
@@ -68,7 +69,13 @@ async function dispatch(provider, endpoint, method = 'GET', payload = '') {
   const params = provider === 'kugou' && method === 'POST' ? JSON.parse(payload || '{}') : Object.fromEntries(url.searchParams);
   // No externally supplied proxy or target host is accepted by the embedded service.
   delete params.proxy; delete params.domain; delete params.realIP;
-  if (provider === 'kugou') return kugou.request(operation, params);
+  if (provider === 'kugou') {
+    if (operation === 'folia_anonymous_search' || operation === 'folia_legacy_play_info') return requestKugouPlain(operation, params);
+    try { return { ok: true, data: await kugou.request(operation, params) }; }
+    catch (error) {
+      return { ok: false, message: String(error.message).replace(/https?:\S+/g, '[url]').replace(/[A-Za-z0-9_-]{24,}/g, '[redacted]').slice(0, 240) };
+    }
+  }
   if (provider !== 'netease') throw new Error('Unknown provider');
   const file = path.join(ncmRoot, 'module', operation + '.js');
   if (!fs.existsSync(file)) throw new Error('Unknown music operation');
@@ -106,6 +113,6 @@ const server = http.createServer(async (req, res) => {
 });
 server.listen(0, '127.0.0.1', () => {
   fs.writeFileSync(path.join(stateDir, 'port.tmp'), String(server.address().port), { mode: 0o600 });
-  fs.renameSync(path.join(stateDir, 'port.tmp'), path.join(stateDir, 'port')); 
+  fs.renameSync(path.join(stateDir, 'port.tmp'), path.join(stateDir, 'port'));
   console.info('Folia embedded music runtime ready');
 });

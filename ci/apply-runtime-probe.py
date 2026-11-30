@@ -5,7 +5,7 @@ import hashlib,json,os,subprocess,shlex
 package='io.github.leeacc.folia.dilink'
 subprocess.run(['adb','shell','am','force-stop',package],check=True)
 files=['main.cjs','compat.cjs','privateStorage.cjs','qqBridge.cjs','qqRpc.cjs','qqSearch.cjs','kugou/kugouApiBridge.cjs','privateStore.cjs','qishui/session.cjs','qishui/qishuiApiBridge.cjs','osEncryption.cjs']
-for name, expected in [('qishui-music-api','0.2.2'),('@yakult-green-tea/qq-music-api','3.3.3')]:
+for name, expected in [('qishui-music-api','0.2.2'),('@yakult-green-tea/qq-music-api','3.3.9')]:
     target=f'files/music-runtime/node_modules/{name}/package.json'
     installed=subprocess.run(['adb','shell',f'run-as {package} cat {target}'],capture_output=True,text=True)
     if installed.returncode or json.loads(installed.stdout).get('version')!=expected:

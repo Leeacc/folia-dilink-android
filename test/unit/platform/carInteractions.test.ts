@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('@/platform/runtime', () => ({ isCapacitorAndroid: () => true }));
 import { classifyCarGesture } from '@/utils/carGestures';
 import { useCarSettings, DEFAULT_CAR_PREFERENCES } from '@/stores/useCarSettings';
-import { carCanvasPixelRatio, carFrameInterval } from '@/utils/carPerformance';
+import { carCanvasPixelRatio, carFrameInterval } from '@/services/android/carPerformance';
 import { fitCarLyricBlock } from '@/components/visualizer/fume/carCamera';
 
 // Protect intentional gestures, finger assignments, and the car's rendering budget.

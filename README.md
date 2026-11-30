@@ -2,12 +2,13 @@
 
 面向比亚迪 DiLink 100 / UI 7.0 的长期维护 Android 适配分支。无需 Android Studio，也不需要自行部署音乐服务器；从本仓库 Releases 下载 APK。
 
-**原项目：[chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)**，作者 chthollyphile 与上游贡献者。本项目基于 **v0.7.25**，保留 AGPL-3.0 许可证及原作者版权，非比亚迪或音乐平台官方客户端。旧版 R1–R10 来自 [folia-sonnet](https://github.com/chthollyphile/folia-sonnet) 0.6.7；完整来源及提交见 [UPSTREAM.json](UPSTREAM.json)。
+**原项目：[chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)**，作者 chthollyphile 与上游贡献者。本项目基于 **v0.8.2**，保留 AGPL-3.0 许可证及原作者版权，非比亚迪或音乐平台官方客户端。旧版 R1–R10 来自 [folia-sonnet](https://github.com/chthollyphile/folia-sonnet) 0.6.7；完整来源及提交见 [UPSTREAM.json](UPSTREAM.json)。
 
 ## 新基线
 
-- Major 0.7.25 的完整内置前端：Bravais 资料库墙面、Lattice 播放视图、设置与主题。
-- 17 种内置歌词可视化和 6 类背景，保留原设置，不删减为少数演示动效。
+- Major 0.8.2 的完整内置前端：Bravais 资料库墙面、Lattice 播放视图、设置与主题。
+- 新增隐喻动效、Folia 跨平台歌单与新版搜索/便签能力；保留车机原生播放、旧 WebView 和分屏适配。
+- 18 种内置歌词可视化和 6 类背景，保留原设置，不删减为少数演示动效。
 - 网易云、酷狗、QQ 音乐、汽水音乐通过包内服务连接；账号权限、地区及平台限制仍适用。
 - Android 原生播放器、媒体音量、音频焦点、媒体会话和方向盘控制；保留 BYD 三分屏声明。
 - 窄窗设置滚动、无名动效全屏、5 秒隐藏控件、多指手势、可选本机播放频谱。

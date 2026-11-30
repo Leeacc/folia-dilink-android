@@ -1,4 +1,4 @@
-import { carFrameInterval, carGraphicsBalanced } from './carPerformance';
+import { carFrameInterval, carGraphicsBalanced } from '../services/android/carPerformance';
 // src/utils/frameRateLimiter.ts
 // Shared helpers and global RAF gate for optional visualizer frame throttling.
 

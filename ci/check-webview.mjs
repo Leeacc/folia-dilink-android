@@ -57,7 +57,8 @@ if (webViewMajor >= 95) {
     const network = {};
     for (const provider of ['netease','kugou']) {
       try {
-        const result = await request(provider,'/login/qr/key');
+        const raw = await request(provider,'/login/qr/key');
+        const result = { data: raw.data?.ok ? raw.data.data : raw.data };
         network[provider] = {key:Boolean(result.data?.data?.unikey || result.data?.data?.qrcode), code:result.data?.code, diagnostic:result.data?.diagnostic, file:result.data?.file, message: typeof result.data?.msg === 'string' ? result.data.msg.replace(/https?:[^ ]+/g,'[host]').slice(0,160) : undefined};
       } catch { network[provider] = false; }
     }
@@ -101,7 +102,7 @@ if (webViewMajor >= 95) {
           const result = await request(provider, provider === 'netease'
             ? '/song/url/v1?id=1909126284&level=standard'
             : '/song/url?hash=B04ED0F01ABBB62B9D22EC4616ED8AFE&quality=128&free_part=1');
-          body = result.data?.body ?? result.data;
+          body = result.data?.body ?? (result.data?.ok ? result.data.data : result.data);
           const candidates = provider === 'netease' ? body?.data?.[0]?.url : (body?.data?.url ?? body?.url);
           source = (Array.isArray(candidates) ? candidates : [candidates]).find(value => typeof value === 'string' && /^https?:/.test(value));
           if (source) break;
