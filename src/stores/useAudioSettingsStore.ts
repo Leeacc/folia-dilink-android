@@ -21,7 +21,7 @@ import {
     type AudioEqualizerChangeOrigin,
     type AudioEqualizerModCurve,
 } from '../utils/audioEqualizerModCurve';
-import { getStoredBoolean, getStoredString, removeStoredKey, setStoredBoolean, setStoredString } from './storagePrimitives';
+import { getStoredBoolean, getStoredString, readStoredString, removeStoredKey, setStoredBoolean, setStoredString } from './storagePrimitives';
 import { setStatusMessage } from './useStatusMessageStore';
 import { nextLoopMode } from '../utils/loopMode';
 import i18n from '../i18n/config';
@@ -225,12 +225,12 @@ const readStoredVolume = () => {
         return 1;
     }
 
-    let saved = localStorage.getItem('player_volume');
-    if (isCapacitorAndroid() && localStorage.getItem('car_native_gain_v1') !== 'true') {
+    let saved = readStoredString('player_volume');
+    if (isCapacitorAndroid() && readStoredString('car_native_gain_v1') !== 'true') {
         const previous = Number(saved ?? 0.2);
         saved = String(Number.isFinite(previous) ? Math.min(0.2, Math.max(0, previous)) : 0.2);
-        localStorage.setItem('player_volume', saved);
-        localStorage.setItem('car_native_gain_v1', 'true');
+        setStoredString('player_volume', saved);
+        setStoredString('car_native_gain_v1', 'true');
     }
     const parsed = saved !== null ? parseFloat(saved) : 1;
     return Number.isFinite(parsed) ? parsed : 1;

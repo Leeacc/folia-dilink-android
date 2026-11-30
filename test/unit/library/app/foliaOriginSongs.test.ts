@@ -149,3 +149,19 @@ describe('how an origin is written down and read back', () => {
         expect(collectionOfFoliaOrigin({ ...origin, savedAt: 1 })).toEqual({ source: 'navidrome', type: 'playlist', id: 'np', name: 'N' });
     });
 });
+
+
+describe('old WebView collection metadata persistence', () => {
+    it('keeps ownership and opaque ids for source refresh without structuredClone', () => {
+        vi.stubGlobal('structuredClone', undefined);
+        try {
+            const providerData = { dirId: 7, owned: true, ownerId: '7384456123456789012' };
+            const origin = describeFoliaOrigin({ ...playlist, providerData } as FoliaSavableCollection);
+            expect(origin?.collectionData).toEqual(providerData);
+            expect(origin?.collectionData).not.toBe(providerData);
+            expect(collectionOfFoliaOrigin({ ...origin!, savedAt: 1 })).toMatchObject({ providerData });
+            const invalid = describeFoliaOrigin({ ...playlist, providerData: { callback: () => 1 } } as unknown as FoliaSavableCollection);
+            expect(invalid).not.toHaveProperty('collectionData');
+        } finally { vi.unstubAllGlobals(); }
+    });
+});

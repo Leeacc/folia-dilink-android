@@ -86,7 +86,7 @@ export function attachNativeAudio(element: HTMLAudioElement) {
             apply(state);
             await nativeAudio.setLoop({ loop: element.loop });
         })();
-        void loading.catch(error => { if (mine === generation && !disposed && error?.name !== 'AbortError') fail(); });
+        void loading.catch((error: unknown) => { if (mine === generation && !disposed && !(error instanceof Error && error.name === 'AbortError')) fail(); });
     };
     define('src', { get: () => source });
     define('currentSrc', { get: () => source });

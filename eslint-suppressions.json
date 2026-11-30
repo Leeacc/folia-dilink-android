@@ -2136,7 +2136,7 @@
       "count": 1
     },
     "@typescript-eslint/no-unused-vars": {
-      "count": 28
+      "count": 27
     },
     "dedicatus/registered-sites": {
       "count": 1
@@ -10286,7 +10286,7 @@
   },
   "src/stores/useAudioSettingsStore.ts": {
     "dedicatus/restricted-apis": {
-      "count": 17
+      "count": 16
     }
   },
   "src/stores/useAutomixSettingsStore.ts": {

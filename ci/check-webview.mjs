@@ -82,11 +82,11 @@ if (webViewMajor >= 95) {
     history.replaceState(state, '', '#player');
     dispatchEvent(new PopStateEvent('popstate', {state}));
     await delay(1000);
-    const back = document.querySelector('button[aria-label="返回选歌"]');
+    const back = document.querySelector('button[data-car-back]');
     if (!back || back.getBoundingClientRect().width < 80) throw new Error('Missing visible Android back button');
     back.click();
     await delay(1000);
-    if (document.querySelector('button[aria-label="返回选歌"]')) throw new Error('Back action did not leave player');
+    if (document.querySelector('button[data-car-back]')) throw new Error('Back action did not leave player');
     const media = {};
     // Exercise authorized provider streams, including a KuGou public preview, rather than a generic MP3.
     for (const provider of ['netease','kugou']) {

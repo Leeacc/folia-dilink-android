@@ -1,7 +1,7 @@
 
 
 export default {
-    car:{spectrum:'Native music spectrum',spectrumHint:'Optional: Android requires recording permission to analyse Folia’s own playback session. No microphone source is used. Playback and timed effects work without it.',enableSpectrum:'Allow and enable spectrum',disableSpectrum:'Disable spectrum',diagnostics:'Car integration details',diagnosticsFailed:'Device details unavailable',title:'Kontrol mobil',systemHint:'Kontrol media Android; dukungan tergantung kendaraan.',immersive:'Sembunyikan kontrol setelah 5 detik',horizontal:'Geser kiri/kanan: lagu',vertical:'Geser atas/bawah: volume sistem',off:'Nonaktif',fingers:'{{count}} jari',balanced:'Grafis lancar (30 fps)',gestureHint:'Gunakan area kosong pemutar; gestur sistem mobil dapat mengambil alih tiga jari.'},
+    car:{back:'Kembali ke pustaka',spectrum:'Native music spectrum',spectrumHint:'Optional: Android requires recording permission to analyse Folia’s own playback session. No microphone source is used. Playback and timed effects work without it.',enableSpectrum:'Allow and enable spectrum',disableSpectrum:'Disable spectrum',diagnostics:'Car integration details',diagnosticsFailed:'Device details unavailable',title:'Kontrol mobil',systemHint:'Kontrol media Android; dukungan tergantung kendaraan.',immersive:'Sembunyikan kontrol setelah 5 detik',horizontal:'Geser kiri/kanan: lagu',vertical:'Geser atas/bawah: volume sistem',off:'Nonaktif',fingers:'{{count}} jari',balanced:'Grafis lancar (30 fps)',gestureHint:'Gunakan area kosong pemutar; gestur sistem mobil dapat mengambil alih tiga jari.'},
   "sourcesSettings": {
     "groupList": "Sumber",
     "groupNotices": "Pengambilalihan dan penggantian",

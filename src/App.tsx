@@ -578,7 +578,7 @@ export default function App() {
     // Personal FM shows loop-all as off (nothing to go round to); single loop works there as anywhere.
     const effectiveLoopMode: StageLoopMode = shownLoopMode(loopMode, isFmMode);
     useNativeAudioElement(audioRef, audioSrc, effectiveLoopMode === 'one');
-    useCapacitorSystemBars(isDaylight);
+    useCapacitorSystemBars();
     useNativeSpectrum();
 
     const getTargetPlaybackVolume = useCallback(() => (isMuted ? 0 : volume), [isMuted, volume]);
@@ -2808,9 +2808,9 @@ export default function App() {
                 onExitComplete={wallExitCompleted}
             >
                 {isCapacitorAndroid() && currentView === 'player' && (
-                    <button type="button" data-car-player-control aria-label="返回选歌" onClick={navigateBackFromPlayer}
+                    <button type="button" data-car-player-control data-car-back aria-label={t('car.back')} onClick={navigateBackFromPlayer}
                         className="fixed top-4 left-4 z-[100] min-h-12 px-4 rounded-full bg-black/70 text-white flex items-center gap-2">
-                        <ChevronLeft size={24} />返回选歌
+                        <ChevronLeft size={24} />{t('car.back')}
                     </button>
                 )}
                 {(currentView === 'lattice' || wallHandoff.keepsLattice) && (

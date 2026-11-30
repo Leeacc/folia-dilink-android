@@ -1,4 +1,5 @@
 import { installWebViewCompat } from './platform/webviewCompat';
+import { readStoredString, setStoredString } from './stores/storagePrimitives';
 import { isCapacitorAndroid } from './platform/runtime';
 import { installCarLayoutCompat } from './platform/carLayoutCompat';
 import { Buffer } from 'buffer';
@@ -33,7 +34,7 @@ installGlobalVisualizerFrameRateLimiter();
 
 if (isCapacitorAndroid()) {
     document.documentElement.dataset.runtime = 'capacitor-android';
-    if (localStorage.getItem('library_suite') === null) localStorage.setItem('library_suite', 'bravais');
+    if (readStoredString('library_suite') === null) setStoredString('library_suite', 'bravais');
 }
 installCarLayoutCompat();
 void import('./bootstrap');

@@ -16,6 +16,8 @@ export type QishuiLoginStage = typeof STAGES[number];
 
 /** What the transport needs of the host: the main entry, and the host's errors. activate (index.ts) hands it in. */
 export interface QishuiTransportEnv {
+    /** Host transport for public artwork reads (Android has a same-origin native handler). */
+    fetch?: typeof fetch;
     call<T>(name: string, ...args: unknown[]): Promise<T>;
     error(code: FoliumSourceErrorCode, message: string, details?: FoliumSourceErrorDetails): FoliumSourceError;
 }
@@ -104,7 +106,7 @@ export async function readQishuiSceneIcon(raw: string): Promise<string> {
     if (url.protocol !== 'https:' || !/(?:^|\.)douyinpic\.com$/.test(url.hostname) || url.username || url.password) {
         throw new Error('Invalid scene artwork URL');
     }
-    const response = await fetch(url.href, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8000) });
+    const response = await (host().fetch ?? fetch)(url.href, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8000) });
     const declared = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? '';
     if (!response.ok || !declared.startsWith('image/')) throw new Error('Scene artwork is unavailable');
     const bytes = new Uint8Array(await response.arrayBuffer());

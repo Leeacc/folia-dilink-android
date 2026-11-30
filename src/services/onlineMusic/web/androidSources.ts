@@ -6,6 +6,7 @@ import { createSource as createNetease } from '../../../../sources/netease/core'
 import { createSource as createQq } from '../../../../sources/qq/core';
 import { createSource as createKugou } from '../../../../sources/kugou/core';
 import { createSource as createQishui } from '../../../../sources/qishui/core';
+import { androidMediaUrl } from '../../androidMedia';
 import { requestEmbeddedMusic } from '../../embeddedMusic';
 import { registerFoliumWebSource } from './foliumWebSource';
 
@@ -22,8 +23,9 @@ const nativeFetch = (provider: 'netease' | 'qq'): typeof fetch => async (input, 
     const endpoint = url.pathname.slice(prefix.length - 1) + url.search;
     const answer = await requestEmbeddedMusic(provider, endpoint, options);
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    const status = provider === 'qq' ? Number(answer?.status || 502) : 200;
-    return new Response(JSON.stringify(provider === 'qq' ? answer?.body : answer), {
+    const reply = answer && typeof answer === 'object' ? answer as { status?: unknown; body?: unknown } : null;
+    const status = provider === 'qq' ? Number(reply?.status || 502) : 200;
+    return new Response(JSON.stringify(provider === 'qq' ? reply?.body : answer), {
         status, headers: { 'Content-Type': 'application/json' },
     });
 };
@@ -51,5 +53,10 @@ export const registerAndroidSources = (): void => {
             relayUrl: () => `${location.origin}/folia-api/qq/getFoliaRpc` },
     }) });
     registerFoliumWebSource({ package: kugou, create: env => createKugou({ ...env, call: sourceCall('kugou') }) });
-    registerFoliumWebSource({ package: qishui, create: env => createQishui({ ...env, call: sourceCall('qishui') }) });
+    registerFoliumWebSource({ package: qishui, create: env => createQishui({ ...env, call: sourceCall('qishui'),
+        fetch: (input, init) => {
+            const url = input instanceof Request ? input.url : String(input);
+            return fetch(androidMediaUrl(url) ?? url, init);
+        },
+    }) });
 };

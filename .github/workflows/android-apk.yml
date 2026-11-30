@@ -46,6 +46,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties', 'package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
@@ -89,7 +97,7 @@ jobs:
           PYTHON
       - name: Assemble signed test and release APK
         working-directory: android
-        run: bash gradlew --no-daemon assembleDebug assembleRelease
+        run: bash ../ci/assemble-android.sh
       - name: Verify and collect APK
         shell: bash
         run: |

@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
     listener: null as null | ((state: NativeAudioState) => void),
     state: { sourceId: '', position: 0, duration: 180, playing: false, prepared: true, ended: false, gain: 0.2, focusHeld: true } as NativeAudioState,
     remove: vi.fn(),
-    gain: vi.fn(async (_input: { value: number }) => {}),
+    gain: vi.fn<(input: { value: number }) => Promise<void>>().mockResolvedValue(undefined),
 }));
 vi.mock('@capacitor/core', () => ({
     Capacitor: { isPluginAvailable: () => true },

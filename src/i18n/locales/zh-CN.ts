@@ -1,7 +1,7 @@
 
 
 export default {
-    car:{spectrum:'原生音乐频谱',spectrumHint:'可选：Android 要求授予录音权限以读取 Folia 自己正在播放的音频频谱。此功能不使用麦克风。拒绝授权不影响播放与时间动效。',enableSpectrum:'授权并开启频谱',disableSpectrum:'关闭频谱',diagnostics:'查看车机适配信息',diagnosticsFailed:'暂时无法读取车机信息',title:'车机播放与手势',systemHint:'方向盘与桌面音乐组件通过系统媒体会话连接；实际支持取决于车机。',immersive:'播放时 5 秒无操作隐藏按钮',horizontal:'左右滑动切歌',vertical:'上下滑动调系统媒体音量',off:'关闭',fingers:'{{count}} 指',balanced:'流畅优先（30 帧、降低画布分辨率）',gestureHint:'仅在播放全屏页面的空白区域生效；左滑下一曲、右滑上一曲，上滑增大音量。三指手势可能被车机系统占用。'},
+    car:{back:'返回选歌',spectrum:'原生音乐频谱',spectrumHint:'可选：Android 要求授予录音权限以读取 Folia 自己正在播放的音频频谱。此功能不使用麦克风。拒绝授权不影响播放与时间动效。',enableSpectrum:'授权并开启频谱',disableSpectrum:'关闭频谱',diagnostics:'查看车机适配信息',diagnosticsFailed:'暂时无法读取车机信息',title:'车机播放与手势',systemHint:'方向盘与桌面音乐组件通过系统媒体会话连接；实际支持取决于车机。',immersive:'播放时 5 秒无操作隐藏按钮',horizontal:'左右滑动切歌',vertical:'上下滑动调系统媒体音量',off:'关闭',fingers:'{{count}} 指',balanced:'流畅优先（30 帧、降低画布分辨率）',gestureHint:'仅在播放全屏页面的空白区域生效；左滑下一曲、右滑上一曲，上滑增大音量。三指手势可能被车机系统占用。'},
   "sourcesSettings": {
     "groupList": "音源",
     "groupNotices": "接管与覆盖",

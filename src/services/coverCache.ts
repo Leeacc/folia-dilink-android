@@ -1,3 +1,5 @@
+import { androidMediaUrl } from './androidMedia';
+import { isCapacitorAndroid } from '../platform/runtime';
 import { getFromCache, removeFromCache, saveToCache } from './db';
 import { createSafeObjectUrl, isBlob } from '../utils/blobGuards';
 import {
@@ -23,6 +25,7 @@ const isStoredCoverDescriptor = (value: unknown): value is StoredCoverDescriptor
 };
 
 const buildCoverRequestUrl = (coverUrl: string): string => {
+    if (isCapacitorAndroid()) return androidMediaUrl(coverUrl) ?? coverUrl;
     if (typeof window !== 'undefined' && window.electron) return coverUrl;
     // Which hosts send no CORS headers is their picture rules' to say (utils/coverUrl.ts).
     return isCoverFetchedThroughProxy(coverUrl) ? lyricProxyWebUrl(coverUrl) : coverUrl;

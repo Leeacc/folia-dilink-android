@@ -54,7 +54,15 @@ export const isAbortError = (error: unknown): boolean => (
 const storableCollectionData = (data: unknown): unknown => {
     if (data === undefined || data === null) return undefined;
     try {
-        return structuredClone(data);
+        if (typeof structuredClone === 'function') return structuredClone(data);
+        // WebView 95 has no structuredClone. Source collection metadata is JSON: keep
+        // ownership/opaque ids, but still reject functions instead of silently stripping them.
+        return JSON.parse(JSON.stringify(data, (_key, value: unknown) => {
+            if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') {
+                throw new TypeError('Collection metadata is not JSON');
+            }
+            return value;
+        })) as unknown;
     } catch {
         return undefined;
     }

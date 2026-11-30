@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
+import type * as PlatformRuntime from '@/platform/runtime';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerAndroidSources } from '@/services/onlineMusic/web/androidSources';
-import { requestQishui, qishuiRefusalOf } from '../../../sources/qishui/client/qishuiTransport';
+import { requestQishui, qishuiRefusalOf, readQishuiSceneIcon } from '../../../sources/qishui/client/qishuiTransport';
 import { requestQq, requestQqMusicu } from '../../../sources/qq/core/qqTransport';
 import { neteaseApi } from '../../../sources/netease/core/netease';
 import { getOnlineMusicProvider } from '@/services/onlineMusic/providerRegistry';
 
 // Exercise the real Folium registrations with native request replies; no Electron bridge or hosted server.
 const native = vi.hoisted(() => ({ request: vi.fn() }));
+vi.mock('@/platform/runtime', async original => ({ ...await original<typeof PlatformRuntime>(), isCapacitorAndroid: () => true }));
 vi.mock('@/services/embeddedMusic', () => ({ hasEmbeddedMusic: () => true, requestEmbeddedMusic: native.request }));
 
 beforeEach(() => {
@@ -51,4 +53,15 @@ describe('Android embedded sources after Folium 2 migration', () => {
         expect(native.request.mock.calls[0][0]).toBe('netease');
         expect(native.request.mock.calls[0][1]).toMatch(/^\/login\/status\?/);
     });
+    it('reads public scene artwork through the native same-origin handler', async () => {
+        const fetchImage = vi.fn<typeof fetch>(async () => new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), { headers: { 'Content-Type': 'image/png' } }));
+        vi.stubGlobal('fetch', fetchImage);
+        try {
+            await expect(readQishuiSceneIcon('https://p1.douyinpic.com/icon.png')).resolves.toMatch(/^data:image\/png;base64,/);
+            expect(fetchImage.mock.calls[0]?.[0]).toBe('https://localhost/folia-media?url=https%3A%2F%2Fp1.douyinpic.com%2Ficon.png');
+            await expect(readQishuiSceneIcon('https://invalid.example/icon.png')).rejects.toThrow('Invalid scene');
+            expect(fetchImage).toHaveBeenCalledTimes(1);
+        } finally { vi.unstubAllGlobals(); }
+    });
+
 });

@@ -1,4 +1,4 @@
-import { carCanvasPixelRatio, carFrameInterval } from '../../../services/android/carPerformance';
+import { carCanvasPixelRatio } from '../../../services/android/carPerformance';
 import { Theme } from '../../../types';
 import { resolveThemeFontStack } from '../../../utils/fontStacks';
 import { colorWithAlpha, mixColors } from '../../../utils/colorMix';

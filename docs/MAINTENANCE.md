@@ -52,3 +52,5 @@ Pinned stable tag v0.8.2, commit 2ac1f6262d2f9f342217ea7a0b3df5bf63c9f72b; do no
 The new Metaphor visualizer uses the existing optional car pixel budget. Desktop room sound, stems/WebGPU mixing, Electron mod installation and device-output selection are not advertised as working native Android audio features. The stock BYD home card remains unverified issue #3.
 
 UI validation uses the repository's compiled Playwright checks because the Browser plugin/skill is not available in this session; the dedicated Linux CI still runs actual Chromium 95. Desktop-browser screenshots do not substitute for that or real-car testing.
+
+Android build repositories use the two [official Maven Central HTTPS endpoints](https://central.sonatype.org/consume/), canonical `repo1.maven.org` first. CI caches dependency downloads and retries only bounded transient HTTP/rate-limit failures; compiler failures stop immediately. This avoids substituting unverified third-party mirrors during a temporary Central 429 incident.
