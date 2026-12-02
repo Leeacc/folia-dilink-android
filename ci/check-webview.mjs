@@ -122,6 +122,17 @@ if (webViewMajor >= 95) {
             if(source){checked.fixture='Current public search result, platform-issued preview';break;}
           }
         }
+        if (!source && provider === 'kugou') {
+          checked.primaryMessage = typeof body?.message === 'string' ? body.message.slice(0,240) : undefined;
+          const fallback = await window.Capacitor.nativePromise('EmbeddedMusic','request',{
+            provider:'kugou',endpoint:'/folia_legacy_play_info',method:'POST',payload:JSON.stringify({args:['B04ED0F01ABBB62B9D22EC4616ED8AFE']})
+          });
+          let legacy;try{legacy=JSON.parse(fallback.data?.bodyText || '{}');}catch{}
+          const urls=legacy?.url || legacy?.data?.url || legacy?.backup_url;
+          source=(Array.isArray(urls)?urls:[urls]).find(value=>typeof value==='string' && /^https?:/.test(value));
+          checked.legacyStatus=fallback.data?.status;
+          if(source)checked.fixture='Platform legacy play-info fallback (also used by source core)';
+        }
         if (!source) { checked.code = body?.code ?? body?.status; checked.diagnostic = body?.diagnostic; checked.frames = body?.frames; checked.detail = body?.detail; checked.upstreamCode = body?.upstreamCode; checked.httpStatus = body?.httpStatus; checked.itemCode = body?.data?.[0]?.code; checked.fee = body?.data?.[0]?.fee; throw new Error('No provider stream'); }
         if (provider === 'kugou') sessionStorage.setItem('ci-public-kugou-preview', JSON.stringify({source,at:Date.now()}));
         checked.scheme = new URL(source).protocol;
