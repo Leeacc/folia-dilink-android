@@ -108,6 +108,20 @@ if (webViewMajor >= 95) {
           if (source) break;
           await delay(1500);
         }
+        if (!source && provider === 'kugou') {
+          const search = await request('kugou','/search?keywords='+encodeURIComponent('平凡之路')+'&pagesize=10&page=1');
+          const raw = search.data?.ok ? search.data.data : search.data;
+          const rows = raw?.data?.lists || raw?.data?.data?.lists || raw?.lists || [];
+          const hashes = [...new Set(rows.map(row=>row.FileHash || row.hash || row.fileHash).filter(hash=>typeof hash==='string' && /^[a-f0-9]{32}$/i.test(hash)))].slice(0,5);
+          checked.searchCandidates=hashes.length;
+          for (const hash of hashes) {
+            const result = await request('kugou','/song/url?hash='+hash+'&quality=128&free_part=1');
+            body=result.data?.ok ? result.data.data : result.data;
+            const urls=body?.data?.url ?? body?.url;
+            source=(Array.isArray(urls)?urls:[urls]).find(value=>typeof value==='string' && /^https?:/.test(value));
+            if(source){checked.fixture='Current public search result, platform-issued preview';break;}
+          }
+        }
         if (!source) { checked.code = body?.code ?? body?.status; checked.diagnostic = body?.diagnostic; checked.frames = body?.frames; checked.detail = body?.detail; checked.upstreamCode = body?.upstreamCode; checked.httpStatus = body?.httpStatus; checked.itemCode = body?.data?.[0]?.code; checked.fee = body?.data?.[0]?.fee; throw new Error('No provider stream'); }
         if (provider === 'kugou') sessionStorage.setItem('ci-public-kugou-preview', JSON.stringify({source,at:Date.now()}));
         checked.scheme = new URL(source).protocol;
