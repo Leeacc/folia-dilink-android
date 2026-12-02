@@ -26,7 +26,10 @@ if (!fs.existsSync(tokenPath)) fs.writeFileSync(tokenPath, '', { mode: 0o600 });
 const ncmRoot = path.dirname(require.resolve('@neteasecloudmusicapienhanced/api/package.json'));
 const kgRoot = path.dirname(require.resolve('kugoumusicapi/package.json'));
 const ncmUtil = require(path.join(ncmRoot, 'util'));
+const { createNeteaseKeyInitializer } = require('./neteaseKey.cjs');
 global.deviceId = ncmUtil.generateDeviceId();
+const initializeNeteaseKey = createNeteaseKeyInitializer(stateDir, global.deviceId,
+  (...args) => require(path.join(ncmRoot, 'util/xeapiKey')).getXeapiPublicKey(...args));
 global.cnIp = ncmUtil.generateRandomChineseIP();
 const sessionFile = path.join(stateDir, 'kugou-session.json');
 let session = {};
@@ -81,9 +84,8 @@ async function dispatch(provider, endpoint, method = 'GET', payload = '') {
   if (!fs.existsSync(file)) throw new Error('Unknown music operation');
   params.cookie = ncmUtil.cookieToJson(params.cookie || '');
   params.timeout = 12000;
-  // Embedded startup does not provision xeapi_public_key; the supported eapi route
-  // returns the same authorized stream without that desktop bootstrap dependency.
-  if (operation === 'song_url_v1') params.crypto = 'eapi';
+  // Use the package's default transport, including its signed key registration.
+  if (operation === 'song_url_v1') await initializeNeteaseKey();
   const result = await require(file)(params, (...args) => require(path.join(ncmRoot, 'util/request'))(...args));
   const body = result.body ?? result;
   if (Array.isArray(result.cookie) && result.cookie.length && !body.cookie) body.cookie = result.cookie.join(';');
