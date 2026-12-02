@@ -123,7 +123,7 @@ try {
             let source=previous&&Date.now()-previous.at<600000?previous.source:null;
             for(let attempt=0;!source&&attempt<3;attempt++){
                 const result=await window.Capacitor.nativePromise('EmbeddedMusic','request',{provider:'kugou',endpoint:'/song/url?hash=B04ED0F01ABBB62B9D22EC4616ED8AFE&quality=128&free_part=1'});
-                const body=result.data?.body??result.data, urls=body?.data?.url??body?.url;
+                const body=result.data?.body??(result.data?.ok?result.data.data:result.data), urls=body?.data?.url??body?.url;
                 source=(Array.isArray(urls)?urls:[urls]).find(value=>typeof value==='string'&&/^https?:/.test(value));
                 if(source)break;await new Promise(r=>setTimeout(r,1500));
             }

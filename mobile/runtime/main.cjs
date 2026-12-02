@@ -6,6 +6,7 @@ const { createPrivateStorage } = require('./privateStorage.cjs');
 const { createKugouApiBridge } = require('./kugou/kugouApiBridge.cjs');
 const { createQishuiApiBridge } = require('./qishui/qishuiApiBridge.cjs');
 const { createPrivateStore } = require('./privateStore.cjs');
+const { requestKugouPlain } = require('./kugouPlain.cjs');
 
 require('./compat.cjs').installUtf8DecoderCompat();
 
@@ -25,7 +26,10 @@ if (!fs.existsSync(tokenPath)) fs.writeFileSync(tokenPath, '', { mode: 0o600 });
 const ncmRoot = path.dirname(require.resolve('@neteasecloudmusicapienhanced/api/package.json'));
 const kgRoot = path.dirname(require.resolve('kugoumusicapi/package.json'));
 const ncmUtil = require(path.join(ncmRoot, 'util'));
+const { createNeteaseKeyInitializer } = require('./neteaseKey.cjs');
 global.deviceId = ncmUtil.generateDeviceId();
+const initializeNeteaseKey = createNeteaseKeyInitializer(stateDir, global.deviceId,
+  (...args) => require(path.join(ncmRoot, 'util/xeapiKey')).getXeapiPublicKey(...args));
 global.cnIp = ncmUtil.generateRandomChineseIP();
 const sessionFile = path.join(stateDir, 'kugou-session.json');
 let session = {};
@@ -68,15 +72,20 @@ async function dispatch(provider, endpoint, method = 'GET', payload = '') {
   const params = provider === 'kugou' && method === 'POST' ? JSON.parse(payload || '{}') : Object.fromEntries(url.searchParams);
   // No externally supplied proxy or target host is accepted by the embedded service.
   delete params.proxy; delete params.domain; delete params.realIP;
-  if (provider === 'kugou') return kugou.request(operation, params);
+  if (provider === 'kugou') {
+    if (operation === 'folia_anonymous_search' || operation === 'folia_legacy_play_info') return requestKugouPlain(operation, params);
+    try { return { ok: true, data: await kugou.request(operation, params) }; }
+    catch (error) {
+      return { ok: false, message: String(error.message).replace(/https?:\S+/g, '[url]').replace(/[A-Za-z0-9_-]{24,}/g, '[redacted]').slice(0, 240) };
+    }
+  }
   if (provider !== 'netease') throw new Error('Unknown provider');
   const file = path.join(ncmRoot, 'module', operation + '.js');
   if (!fs.existsSync(file)) throw new Error('Unknown music operation');
   params.cookie = ncmUtil.cookieToJson(params.cookie || '');
   params.timeout = 12000;
-  // Embedded startup does not provision xeapi_public_key; the supported eapi route
-  // returns the same authorized stream without that desktop bootstrap dependency.
-  if (operation === 'song_url_v1') params.crypto = 'eapi';
+  // Use the package's default transport, including its signed key registration.
+  if (operation === 'song_url_v1') await initializeNeteaseKey();
   const result = await require(file)(params, (...args) => require(path.join(ncmRoot, 'util/request'))(...args));
   const body = result.body ?? result;
   if (Array.isArray(result.cookie) && result.cookie.length && !body.cookie) body.cookie = result.cookie.join(';');
@@ -106,6 +115,6 @@ const server = http.createServer(async (req, res) => {
 });
 server.listen(0, '127.0.0.1', () => {
   fs.writeFileSync(path.join(stateDir, 'port.tmp'), String(server.address().port), { mode: 0o600 });
-  fs.renameSync(path.join(stateDir, 'port.tmp'), path.join(stateDir, 'port')); 
+  fs.renameSync(path.join(stateDir, 'port.tmp'), path.join(stateDir, 'port'));
   console.info('Folia embedded music runtime ready');
 });

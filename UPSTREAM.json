@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/chthollyphile/folia-major",
-  "tag": "v0.7.25",
-  "commit": "20c3ecd09a518e9c8d2d53c331c54a548bf9eebf",
-  "foliaVersion": "0.7.25",
+  "tag": "v0.8.2",
+  "commit": "2ac1f6262d2f9f342217ea7a0b3df5bf63c9f72b",
+  "foliaVersion": "0.8.2",
   "capacitorVersion": "8.4.2",
   "previousBase": {
     "repository": "https://github.com/chthollyphile/folia-sonnet",

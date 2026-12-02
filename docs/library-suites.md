@@ -55,7 +55,7 @@ core 按功能分文件夹：`account/`、`artist/`、`collection/`（含 `resou
 | state | `use*Store.ts` | zustand store：浏览会话、目录会话、隐藏项、当前 suite、外观动作注册 |
 | binding | 其余 `use*.ts(x)` | React hooks：订阅资源、读写会话、拿到动作、注册外观动作 |
 
-没写后缀的文件按 model 查：它去调 service 或读状态，分层检查当场失败。判断写在 `dev/mcp/ts-code-map/libraryLayers.mjs` 一处，`test/unit/library/layerBoundaries.test.ts`、`test/unit/stores/storeContract.test.ts` 和 `dev/mcp/ts-code-map/codemap.mjs` 的 `BOUNDARY_RULES` 都读它，违反会直接报错。
+没写后缀的文件按 model 查：它去调 service 或读状态，分层检查当场失败。判断写在 `dev/mcp/ts-code-map/libraryLayers.mjs` 一处，`test/unit/library/layerBoundaries.test.ts`、`test/unit/stores/storeContract.test.ts` 和 `dev/dedicatus/rules.mjs` 的 `BOUNDARY_RULES`（Dedicatus）都读它，违反会直接报错。
 
 ## 环境与依赖注入
 
@@ -265,7 +265,10 @@ suite 自己的外观操作（bravais 的缝等级、打开面板、定位正在
 | `play` | 播放某一首（队列 = 当前筛选范围） | 基础 | `useCollectionActions().playTrack` |
 | `enqueue` | 某一首加入队列 | 基础 | `.enqueueTrack` |
 | `play-scope` | 播放当前筛选范围 | 基础 | `.playScope` |
+| `shuffle-scope` | 随机播放当前筛选范围（打乱后成为队列，第一首也是随机的） | 推荐 | `.shuffleScope`（端口 `playAll(tracks, { shuffle: true })`，打乱由宿主做）；能力与 `play-scope` 相同；命令面板的 `shuffle-play-filtered` 由 `buildCoreSurfaceParams` 的 `shufflePlayFiltered` 发布 |
 | `enqueue-scope` | 当前筛选范围加入队列 | 基础 | `.enqueueScope` |
+| `collect` / `collect-scope` | 某一首 / 当前筛选范围收进速记簿（不动队列的暂存区，出处记集合名） | 推荐 | `.collectTrack` / `.collectScope`（`useCollectionActions` 传 `collectionName`）；能力 `capabilities.collect`（宿主播放端口给了 `collectTracks`）；命令面板的 `collect-filtered` 由 `buildCoreSurfaceParams` 的 `collectFiltered` 发布 |
+| `save-to-playlist` | 某一首收藏到歌单：打开应用的歌单选择器（按歌自己的来源列歌单，在线歌还有「我喜欢」一行）。与只管 Navidrome 的 `add-to-playlist` 不同 | 推荐 | `.saveTrackToPlaylist`，能不能由 `.canSaveTrackToPlaylist(track)` 说（宿主播放端口给了 `pickPlaylistFor` / `canPickPlaylistFor`） |
 | `filter` | 按关键词筛选 | 基础 | `useLibrarySessionQuery` + 命令面板筛选框（`useGridCommandFilter`）；自己画输入框的 suite 在注册里给 `ownInput`（见第 4 步，bravais） |
 | `reload` | 跳过缓存重新拉取在线集合 | 推荐 | `.reload`，能力 `capabilities.reload` |
 | `resume-sync` | 后台补页中断后续传 | 推荐 | `.resumeSync`；快照的 `sync.status === 'interrupted'` |
@@ -276,6 +279,8 @@ suite 自己的外观操作（bravais 的缝等级、打开面板、定位正在
 | `delete-collection` | 删除歌单 / 文件夹 | 可选，需要确认 | `mutations.deleteCollection` |
 | `resync-folder` / `resync-all-folders` | 重新扫描文件夹 | 可选 | `mutations.resyncFolder` / `resyncAllFolders` |
 | `export-playlist` | 导出本地歌单 | 可选 | `mutations.exportPlaylist` |
+| `save-to-folia` | 把平台歌单 / 专辑（在线音源或 Navidrome）存成 Folia 歌单（打开宿主的对话框） | 可选 | `mutations.saveToFolia` |
+| `refresh-from-origin` | 转存来的 Folia 歌单从原歌单更新（打开宿主的对话框） | 可选 | `mutations.refreshFromOrigin` |
 | `edit-entity` / `organize-song-info` / `match-song` | 打开宿主的编辑 / 整理 / 匹配对话框 | 可选，几乎零成本（对话框由宿主提供） | `mutations.editEntity` / `organizeSongInfo` / `matchSong` |
 | `set-cover` | 打开宿主的集合封面对话框（本地文件夹 / 专辑 / 歌单的自定义封面：poster.png、上传、选一首歌的封面，或恢复默认） | 可选，几乎零成本（对话框由宿主提供） | `mutations.setCover`；能力 `capabilities.setCover`。封面本身由 core 解析好（首页分组、集合描述的 `coverUrl`、本地歌手页的专辑），suite 不必自己查；画曲目本身时用描述的 `automaticCoverUrl` |
 | `daily-date` | 切换每日推荐的历史日期 | 可选 | `mutations.setDailyDate` |
@@ -308,6 +313,7 @@ suite 自己的外观操作（bravais 的缝等级、打开面板、定位正在
 | `directory-rescan-root` / `directory-remove-root` / `directory-clear-ignore` | 导入根的重扫、移除，恢复被忽略的文件夹 | 可选 | 同上 |
 | `home-import-folder` / `home-refresh-folders` / `home-import-playlist` | 导入文件夹、刷新、导入歌单文件 | 可选 | `useLibraryHomeActions` |
 | `home-refresh-navidrome` | 刷新 Navidrome 概览 | 可选 | `useLibraryHomeNavidrome().refresh` |
+| `explore-collect` / `explore-save-to-playlist` | 探索页歌曲卡片上的加入速记簿、收藏到歌单 | 可选 | 首页 props 的 `playback`（`collectTracks`、`pickPlaylistFor` / `canPickPlaylistFor`） |
 
 隐藏项的规则由 core 统一：只有「歌单类」条目能隐藏；隐藏按来源分作用域；隐藏的条目不出现在浏览、筛选和任何批量范围里，只在「管理隐藏」视图里能看到。UI 只负责显示和切换。
 
@@ -323,9 +329,11 @@ suite 自己的外观操作（bravais 的缝等级、打开面板、定位正在
 | `open-album` | 打开歌手的某张专辑 | 基础 | `artistAlbumLink(album, collection)` → `onOpenAlbum` |
 | `filter` | 按名字筛选专辑 | 推荐 | `useLibrarySessionQuery` |
 | `play-scope` / `enqueue-scope` | 播放全部热门歌曲 / 整批加入队列 | 推荐 | `playback.enqueueAll(tracks, { suppressToast: true })` 返回实际收下的条数 |
+| `shuffle-scope` | 随机播放热门歌曲（打乱后成为队列） | 推荐 | `useArtistView().actions.shuffleScope`（端口 `playAll(tracks, { shuffle: true })`）；能力与 `play-scope` 相同；命令面板的 `shuffle-top-songs` |
 | `open-artist` | 打开歌曲上的其他歌手 | 推荐 | `onOpenArtist` |
 | `reload` / `resume-sync` | 加载失败时重试、专辑分页中断时续页 | 推荐 | `resource.reload()` / `resource.retryAlbums()` |
 | `edit-entity` | 编辑本地歌手实体 | 可选 | `onEditEntity`（对话框由宿主提供） |
+| `open-all-songs` | 打开在线歌手的「全部歌曲」（热门之外还有歌时；#918） | 可选 | `useArtistView` 的 `actions.openAllSongs()`：用 `artistSongsCollection` 拼出一层在线集合（type `artist_songs`）交给宿主的 `onOpenCollection`，由集合页渲染 |
 
 歌手资源的状态：`idle` / `loading` 显示加载中；`ready` 但没有 `detail` 是空态；`error` 显示加载失败。
 
@@ -355,7 +363,7 @@ App 创建一个 controller（`app/useLibraryAccountController.ts`，App 卸载�
 | --- | --- |
 | `providers` / `activeProviderId` | provider 列表 × 账户 store；当前平台已回落（存的平台不在列表里时是默认平台，`resolveActiveProviderId`） |
 | `login` | 当前登录会话，同一时间最多一个：`phase`（`resolving-methods` / `choosing-method` / `ready` / `loading`，以及 provider 轮询回的状态）、`methods` 与 `selectedMethodId`、`inBrowser`（在浏览器里确认，没有二维码）与 `codeImage`、`canReopenLoginPage`、`failure`（分好类的失败，见下）、`selfCheck`、`localService`（登录要靠的本地服务：可不可用、没起来、正在重启）、`texts`（平台自己的登录标题与说明） |
-| `pendingSwitch` | 待确认切换 `{ id, from, to, reason }`，`reason` 是 `switch` 或 `activate-after-login` |
+| `pendingSwitch` | 待确认切换 `{ id, from, to, reason }`，`reason` 是 `switch` 或 `activate-after-login`。切换不再先问（队列可以混着几个平台的歌，切换不拿走它们），眼下恒为 `null` |
 | `logout` | 登出进度，同一时间最多一个在途（含问用户的那一会儿） |
 | `lastLoginCompletion` | 最近一次登录确认的结局（`completed` / `refresh-failed` / `activation-declined`），登录窗口据它放登录成功的动画 |
 
@@ -364,19 +372,19 @@ App 创建一个 controller（`app/useLibraryAccountController.ts`，App 卸载�
 | 动作 | 语义 | 结果 |
 | --- | --- | --- |
 | `selectProvider(id)` | 选平台：未配置或不在列表 → 不可用；能直接切（已登录 / 无需登录）→ `requestSwitch`；否则 `startLogin` | `unavailable` / `switch` / `login`，后两支带各自的结果 |
-| `requestSwitch(id)` | 同平台直接 `switched`（`changed: false`）；否则生成 `pendingSwitch` 等用户答复，已有的待确认请求按 `declined`（`superseded`）结算 | 用户答复后才 resolve：`switched` / `declined`（`cancelled` / `superseded` / `disposed`）/ `unavailable` |
-| `confirmSwitch(requestId)` / `cancelSwitch(requestId)` | 按请求 id 结算 | `confirmed` / `cancelled`；过期的 id 返回 `stale` |
+| `requestSwitch(id)` | 同平台直接 `switched`（`changed: false`）；否则不问，直接切 | `switched` / `declined`（`disposed`）/ `unavailable` |
+| `confirmSwitch(requestId)` / `cancelSwitch(requestId)` | 没有待确认的切换 | 一律 `stale` |
 | `startLogin(id)` | 先停掉旧会话；解析登录方式（带竞态代次），多方式停在 `choosing-method` | `started`（`step` 为 `choosing-method` / `ready` / `started`）/ `superseded` / `unavailable` |
 | `selectLoginMethod(methodId)` / `retryLogin()` | 在当前会话里重新开始，旧会话的 key 单独取消；重试保留已选的方式 | `requested` / `no-session` / `rejected`（`unknown-method` / `method-required` / `cooling-down` / `not-retryable`） |
 | `openLoginPage()` | 浏览器登录时再打开一次登录页 | `opened` / `failed` / `no-session` / `rejected`（`not-reopenable`） |
 | `closeLogin()` | 停轮询、取消会话、清快照（同步） | `closed` / `no-session` |
 | `restartLocalService()` | 只在本地服务可重启时（`canRestartLocalService`）；恢复运行且登录没有自己走下去时重新开始 | `resumed` / `still-down` / `no-session` / `rejected`（`not-restartable`） |
 | `buildLoginDiagnosticReport()` | 诊断报告文本 | `ok` / `no-session` |
-| `logout(id)` | 只对已登录的平台（`resolveLogoutEligibility`）；先经宿主端口问用户，再走 per-provider logout；退出当前平台且播放器里有歌时会清空播放器 | `logged-out` / `cancelled` / `rejected`（`unknown-provider` / `not-authenticated`）/ `busy` / `failed` |
+| `logout(id)` | 只对已登录的平台（`resolveLogoutEligibility`）；先经宿主端口问用户（播放器里有这个平台的歌时说一句它们会被移出），答应后宿主端口 `dropSongsOf(id)` 把这个平台的歌移出播放器（正在放的是它的就停下，别的歌留着），再走 per-provider logout | `logged-out` / `cancelled` / `rejected`（`unknown-provider` / `not-authenticated`）/ `busy` / `failed` |
 
-确认切换后的顺序：清掉 `pendingSwitch` → 宿主端口 `resetForProviderSwitch(next, previous)`（清 automix 尾音、audio、队列、歌词、prefetch、track profile、搜索运行态与集合导航；抛错只记日志，照样切换）→ 作废上一个平台的在途请求（默认装配是 `omni.invalidateActiveRequests()`）→ 写当前平台 → `reason` 为 `switch` 时刷新新账户。`requestSwitch` 的 Promise 在刷新之后才 resolve。
+切换的顺序：宿主端口 `leaveProvider(previous, next)`（退出私人 FM，已经排进队列的歌留着当普通队列；收起集合导航；队列、正在放的歌、搜索都不动；抛错只记日志，照样切换）→ 作废上一个平台的在途请求（默认装配是 `omni.invalidateActiveRequests()`）→ 写当前平台 → `reason` 为 `switch` 时刷新新账户。`requestSwitch` 的 Promise 在刷新之后才 resolve。
 
-登录确认后的链路：会话的确认回调只刷新账户。刷新返回 `false` 或抛错 → 会话回到 `error`，界面重新显示失败；成功且登录的不是当前平台 → 回调结束后发起 `reason: 'activate-after-login'` 的待确认切换；用户拒绝时结局是 `activation-declined`，登录本身仍成功。刷新期间登录被关掉或换了，不再发起激活确认。
+登录确认后的链路：会话的确认回调只刷新账户。刷新返回 `false` 或抛错 → 会话回到 `error`，界面重新显示失败；成功且登录的不是当前平台 → 回调结束后以 `reason: 'activate-after-login'` 直接切过去（不再刷新）。刷新期间登录被关掉或换了，不再切换。
 
 单一在途登录：新的 `startLogin` 先停掉旧会话再解析方式，旧会话不会在后台替旧平台确认登录；解析方式期间又来一次 `startLogin`，前一次返回 `superseded`。
 
@@ -388,11 +396,11 @@ App 创建一个 controller（`app/useLibraryAccountController.ts`，App 卸载�
 
 自检：会话进入失败后，provider 有自检能力（`canRunLoginSelfCheck`）就自动跑一次 `runLoginSelfCheck`，快照的 `selfCheck` 先是 running，结果回来后带上结构化结果与结论（`core/account/loginSelfCheckRules` 的 `resolveLoginSelfCheckVerdict`）；新一轮开始时晚到的结果作废。
 
-寿命：controller 与登录窗口都属于 App，换 suite 不重建，登录会话与待确认切换都在 controller 里，所以登录进行中切换 suite，窗口照常开着，新 suite 接着显示同一个待确认请求。account surface 的宿主 `app/LibraryAccountHost.tsx` 挂在首页外壳 `components/app/Home.tsx` 里，首页整个卸载时关闭登录会话、把待确认切换按取消结算。启动恢复会话时直接写当前平台，不经确认。
+寿命：controller 与登录窗口都属于 App，换 suite 不重建，登录会话在 controller 里，所以登录进行中切换 suite，窗口照常开着。account surface 的宿主 `app/LibraryAccountHost.tsx` 挂在首页外壳 `components/app/Home.tsx` 里，首页整个卸载时关闭登录会话。启动恢复会话不改当前平台：恢复的那首歌按它自己的平台播放。
 
 ### account surface
 
-登录不在 account surface 里：七个账户动作里的登录、选方式、诊断、重启本地服务都由登录窗口答复，与当前 suite 无关。account surface 要答复的只剩切换确认。确认会阻塞流程，必须有人答复，所以 account surface **整体回退**：当前 suite 没有 `account` surface 就由 grid 的 `GridAccountSurface` 答复（bravais 就是）；声明了 `account` surface 就必须列全三个基础动作，缺一个时建 suite 索引直接抛错（`core/suite/librarySuites.ts` 的 `LIBRARY_ACCOUNT_REQUIRED_ACTION_IDS`）。
+登录不在 account surface 里：七个账户动作里的登录、选方式、诊断、重启本地服务都由登录窗口答复，与当前 suite 无关。account surface 要答复的只剩切换确认（眼下切换不再确认，它不会出现；surface 与动作留给以后需要先问一句的切换）。确认会阻塞流程，必须有人答复，所以 account surface **整体回退**：当前 suite 没有 `account` surface 就由 grid 的 `GridAccountSurface` 答复（bravais 就是）；声明了 `account` surface 就必须列全三个基础动作，缺一个时建 suite 索引直接抛错（`core/suite/librarySuites.ts` 的 `LIBRARY_ACCOUNT_REQUIRED_ACTION_IDS`）。
 
 | 动作 | 是什么 | 分级 | 谁画 |
 | --- | --- | --- | --- |
@@ -413,7 +421,7 @@ account surface 只在 `pendingSwitch` 非空时渲染内容。它不是一页�
 
 写首页上的账户入口与 account surface 时：
 
-- 不要调 Omni 的登录 / 登出接口，也不要读 `useOnlineProviderAccountStore`、`useNeteaseApiStatusStore`，数据和动作都来自 controller；要登录就调 `openLoginWindow`，不要自己画登录界面。
+- 不要调 Omni 的登录 / 登出接口，也不要读 `useOnlineProviderAccountStore`，数据和动作都来自 controller；要登录就调 `openLoginWindow`，不要自己画登录界面。
 - 确认框按下确认后立即收起：`confirmSwitch` 同步清掉 `pendingSwitch`，不要 `await confirmSwitch` 再关框（它要等清理与刷新走完）。
 - 登出入口的可用性用 `core/account/accountRules` 的 `canLogoutProvider`，且 `logout.status` 不是 `pending`；与 controller 的判定、登录窗口、AccountTab 一致。
 - 键盘只在 `isInteractive` 为真且确认框显示着时接。`isInteractive` 是首页外壳层的值，集合层打开时可能仍为真；确认框在最上层时，挂 `data-folia-keyboard-window` 让底下的页面按键与全局热键让路。独占不带修饰键的按键可以复用 `src/hooks/useExclusiveKeyLayer`。
@@ -441,7 +449,7 @@ account surface 只在 `pendingSwitch` 非空时渲染内容。它不是一页�
 
 | 页面 | grid（默认、回退） | bravais（正式新 UI） | tui（开发验证） |
 | --- | --- | --- | --- |
-| home | 全部 15 个动作；没人登录时的登录面板与右下角的切换器（都打开登录窗口） | 全部 15 个动作；六个页签各是一面墙（F6 整墙出场 / 入场），探索页签的条目照网格的探索拼贴的排法铺在墙上（`BravaisHomeExplore.tsx`，墙形 `bravaisWallShape.ts`），本地四行与 Navidrome 分区是缝里的二级切换；每个页签都有当前页过滤（墙上打字进窄缝里的输入位，目录会话的 query）；目录树面板（= 批量模式）、管理隐藏视图、导入 / 刷新与 app 入口在首页窄缝里 | 全部；在线页签是可操作的平台列表（未登录时即页签内容，已登录时 F2 打开） |
+| home | 探索页卡片上那两个（`explore-collect` / `explore-save-to-playlist`）之外的 15 个动作；没人登录时的登录面板与右下角的切换器（都打开登录窗口） | 全部 17 个动作；六个页签各是一面墙（F6 整墙出场 / 入场），探索页签的条目照网格的探索拼贴的排法铺在墙上（`BravaisHomeExplore.tsx`，墙形 `bravaisWallShape.ts`），歌曲卡片悬浮加入速记簿 / 收藏到歌单，本地四行与 Navidrome 分区是缝里的二级切换；每个页签都有当前页过滤（墙上打字进窄缝里的输入位，目录会话的 query）；目录树面板（= 批量模式）、管理隐藏视图、导入 / 刷新与 app 入口在首页窄缝里 | 探索页卡片那两个之外的全部；在线页签是可操作的平台列表（未登录时即页签内容，已登录时 F2 打开） |
 | collection | 全部 23 个，另有信息面板、曲目侧栏、编辑模式三个局部动作 | 全部 23 个；三个局部动作改为外观动作（缝等级、`list`）与改名表单态 | 除 `add-to-playlist` / `create-playlist` 外全部（行上的歌手 / 专辑可打开，Alt+Enter / Alt+Shift+Enter） |
 | artist | 全部 10 个 | 全部 10 个；热门歌曲与专辑混排在一面墙上，信息在缝里 | 全部 |
 | account | 全部 7 个动作：通用确认框（portal 到 body）；登录在共用的登录窗口里 | 不声明：确认回退到 grid 的确认框；首页在线页签窄缝的账户入口打开登录窗口 | 全部 7 个动作：fixed 全屏层里的确认方框；在线页签的平台列表要登录时打开登录窗口 |

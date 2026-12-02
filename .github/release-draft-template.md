@@ -1,25 +1,8 @@
-## 下载说明
+## DiLink Android 更新
 
-> [!TIP]
-> 如果国内网络从 GitHub Releases 下载较慢，可以使用 [夸克网盘](https://pan.quark.cn/s/6e4c6fa3bc6f) 或 [百度云](https://pan.baidu.com/s/1f0x3g-8PMcNCO-TJ5z1rPw?pwd=flia) 下载。网盘链接仅提供 Windows 与 Apple silicon 的正式版安装包
+原项目：[chthollyphile/folia-major](https://github.com/chthollyphile/folia-major)，AGPL-3.0。上游版本与确切提交见随附 `UPSTREAM.json`。
 
-- Windows：下载 `Folia-Setup-<version>.exe`
-- macOS：
-  - Apple Silicon：下载 `Folia-<version>-arm64.dmg`
-  - Intel Mac：下载 `Folia-<version>-x64.dmg`
-  - 如果打开时提示“应用已损坏”，这通常是当前 macOS 包未签名 / 未 notarize 导致的 Gatekeeper 拦截，不是安装包本身损坏。解决方法见[这份说明]({{MACOS_UNSIGNED_HELP_URL}})
+- 更新内容：待补充。
+- 验证结果与限制：待补充。
 
-如果国内网络从 GitHub Releases 下载较慢，可以使用 [网盘链接](https://pan.quark.cn/s/6e4c6fa3bc6f) 下载。网盘链接仅提供 Windows 与 Apple silicon 的正式版安装包.
-
-- Linux：
-  - Arch Linux / Manjaro：通过 AUR 安装 `yay -S folia-major-bin`
-  - Debian / Ubuntu：下载 `folia-major-<version>-linux-amd64.deb`
-  - Fedora / openSUSE：下载 `folia-major-<version>-linux-x86_64.rpm`
-  - 其他发行版：下载 `folia-major-<version>-linux-x64.tar.gz`
-  - ARM64（树莓派等 aarch64 设备）：按发行版下载 `folia-major-<version>-linux-arm64.deb` / `folia-major-<version>-linux-aarch64.rpm` / `folia-major-<version>-linux-arm64.tar.gz`
-
-## 更新说明
-
-- 待补充本次版本的主要变更
-
-_语言的产生，并不能增加或减轻人类沉默的痛苦，而历史无声地活在英雄们的心中_
+下载 `folia-dilink.apk` 覆盖安装；`SHA256SUMS.txt`、签名记录与构建提交一并提供。车机版不需要 Android Studio 或另行部署音乐服务器。真实车机效果需实测，不将模拟器验证等同于 DiLink 固件适配完成。

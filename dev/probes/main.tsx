@@ -1,3 +1,4 @@
+import { installWebViewCompat } from '../../src/platform/webviewCompat';
 import { installCarLayoutCompat } from '../../src/platform/carLayoutCompat';
 import React from 'react';
 import { flushSync } from 'react-dom';
@@ -104,4 +105,6 @@ if (requestedId && !selected) {
     console.error(`[Probe] Unknown probe "${requestedId}". Available: ${PROBE_LIST.map(p => p.id).join(', ')}`);
 }
 
+installWebViewCompat();
 render(selected);
+

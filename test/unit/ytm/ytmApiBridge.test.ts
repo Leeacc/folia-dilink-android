@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from 'vitest';
 // Every cookie, name, address and id in this file is made up.
 
 const require = createRequire(import.meta.url);
-const { createYtmApiBridge, pickAudioFormat, YTM_OPERATIONS } = require('../../../electron/ytm/ytmApiBridge.cjs');
-const { publicAccountId, SESSION_KEY } = require('../../../electron/ytm/session.cjs');
-const { createYtmWebSessionRepository, WEB_SESSION_KEY } = require('../../../electron/ytm/webSignIn.cjs');
+const { createYtmApiBridge, pickAudioFormat, YTM_OPERATIONS } = require('../../../sources/ytm/main/ytmApiBridge.cjs');
+const { publicAccountId, SESSION_KEY } = require('../../../sources/ytm/main/session.cjs');
+const { createYtmWebSessionRepository, WEB_SESSION_KEY } = require('../../../sources/ytm/main/webSignIn.cjs');
 
 const VIDEO = 'm9SMT5ipbxk';
 const ALBUM_LIST = 'OLAK5uy_fixturefixturefixturefixturefixture01';
-const errorWords = require('../../../electron/ytm/errors.cjs');
+const errorWords = require('../../../sources/ytm/main/errors.cjs');
 const GAIA_ID = '104000000000000000001';
 const AGENT = 'Mozilla/5.0 (Test) Chrome/140.0.0.0 Safari/537.36';
 const COOKIE = 'SAPISID=sapisid-private; SID=sid-private';
@@ -186,6 +186,17 @@ describe('YouTube Music desktop bridge', () => {
         guest.actions.execute.mockResolvedValueOnce({ continuation_contents: { contents: [row('ZRtdQ81jPUQ')] } });
         expect((await bridge.request('search_songs', { continuation: 'more-songs' })).data).toEqual({ items: [expect.objectContaining({ id: 'ZRtdQ81jPUQ' })] });
         expect(guest.actions.execute).toHaveBeenLastCalledWith('/search', { continuation: 'more-songs', client: 'YTMUSIC', parse: true });
+
+        const albumRow = { type: 'MusicResponsiveListItem', item_type: 'album', id: 'MPREb_album', title: 'Album', author: { name: 'Artist', channel_id: 'UCartist' } };
+        const listRow = { type: 'MusicResponsiveListItem', item_type: 'playlist', id: 'VLPLlist', title: 'List', author: { name: 'Maker', channel_id: 'UCmaker' } };
+        guest.music.search.mockResolvedValueOnce({ contents: [{ type: 'MusicShelf', contents: [albumRow, { ...albumRow, id: 'bad' }], continuation: 'more-albums' }] });
+        expect((await bridge.request('search_albums', { query: 'artist' })).data).toEqual({
+            continuation: 'more-albums', items: [expect.objectContaining({ id: 'MPREb_album', type: 'album', artists: [{ id: 'UCartist', name: 'Artist' }] })],
+        });
+        expect(guest.music.search).toHaveBeenLastCalledWith('artist', { type: 'album' });
+        guest.music.search.mockResolvedValueOnce({ contents: [{ type: 'MusicShelf', contents: [listRow] }] });
+        expect((await bridge.request('search_playlists', { query: 'artist' })).data).toEqual({ items: [expect.objectContaining({ id: 'PLlist', type: 'playlist' })] });
+        expect(guest.music.search).toHaveBeenLastCalledWith('artist', { type: 'playlist' });
 
         const entry = Object.assign(new yt.PlaylistPanelVideo(), { video_id: VIDEO, title: 'Song', artists: [{ name: 'Artist', channel_id: 'UCartist' }], album: { id: 'MPREb_album', name: 'Album' } });
         guest.actions.execute.mockResolvedValueOnce({ contents_memo: { getType: () => [Object.assign(new yt.PlaylistPanelVideo(), { video_id: 'ZRtdQ81jPUQ' }), entry] } });

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
-import { PlayerState } from '../types';
+import type { PlayerState } from '../types';
 import type { SongResult } from '../types';
 import { isCapacitorAndroid } from '../platform/runtime';
 import { carMedia } from '../services/android/carMedia';

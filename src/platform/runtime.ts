@@ -5,20 +5,20 @@ import { Capacitor } from '@capacitor/core';
 export type RuntimeEnvironment = 'web' | 'electron' | 'capacitor-android';
 
 export const hasElectronBridge = (): boolean => (
-  typeof window !== 'undefined'
-  && Boolean((window as typeof window & { electron?: unknown }).electron)
+    typeof window !== 'undefined'
+  && Boolean(window.electron)
 );
 
 export const isCapacitorAndroid = (): boolean => (
-  typeof window !== 'undefined'
+    typeof window !== 'undefined'
   && Capacitor.isNativePlatform()
   && Capacitor.getPlatform() === 'android'
 );
 
 export const getRuntimeEnvironment = (): RuntimeEnvironment => {
-  if (hasElectronBridge()) return 'electron';
-  if (isCapacitorAndroid()) return 'capacitor-android';
-  return 'web';
+    if (hasElectronBridge()) return 'electron';
+    if (isCapacitorAndroid()) return 'capacitor-android';
+    return 'web';
 };
 
 export const supportsLocalMusicImport = (): boolean => !isCapacitorAndroid();

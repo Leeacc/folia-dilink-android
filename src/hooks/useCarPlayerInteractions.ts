@@ -18,11 +18,12 @@ export function useCarPlayerInteractions({
     onNext: () => unknown;
     onPrevious: () => unknown;
 }) {
-    const settings = useCarSettings();
+    const { immersive, horizontalFingers, verticalFingers } = useCarSettings();
     const actions = useRef({ onNext, onPrevious });
     actions.current = { onNext, onPrevious };
     useEffect(() => {
         if (!isCapacitorAndroid() || !active) return;
+        const settings = { immersive, horizontalFingers, verticalFingers };
         const root = document.documentElement;
         root.dataset.carPlayer = 'true';
         let timer = 0,
@@ -159,5 +160,5 @@ export function useCarPlayerInteractions({
             window.removeEventListener('pointerup', wake, true);
             window.removeEventListener('keydown', wake);
         };
-    }, [active, playing, blocked, settings.immersive, settings.horizontalFingers, settings.verticalFingers]);
+    }, [active, playing, blocked, immersive, horizontalFingers, verticalFingers]);
 }

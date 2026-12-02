@@ -1,3 +1,4 @@
+import { Select } from '../modal/settings/kit/Select';
 import { carSpectrum } from '../../services/android/spectrum';
 import { useState } from 'react';
 import { carMedia } from '../../services/android/carMedia';
@@ -27,20 +28,14 @@ export default function CarPlaybackSettings() {
             {(['horizontalFingers', 'verticalFingers'] as const).map((key) => (
                 <label key={key} className="flex justify-between gap-4 items-center">
                     <span>{t(key === 'horizontalFingers' ? 'car.horizontal' : 'car.vertical')}</span>
-                    <select
-                        aria-label={t(key === 'horizontalFingers' ? 'car.horizontal' : 'car.vertical')}
-                        className="rounded-lg bg-zinc-800 text-white px-3 py-2"
-                        value={preferences[key]}
-                        onChange={(event) =>
-                            preferences.setPreference(key, Number(event.target.value) as GestureFingers)
-                        }
-                    >
-                        {[0, 1, 2, 3].map((value) => (
-                            <option key={value} value={value}>
-                                {value === 0 ? t('car.off') : t('car.fingers', { count: value })}
-                            </option>
-                        ))}
-                    </select>
+                    <Select
+                        name={t(key === 'horizontalFingers' ? 'car.horizontal' : 'car.vertical')}
+                        value={String(preferences[key])}
+                        onChange={(value) => preferences.setPreference(key, Number(value) as GestureFingers)}
+                        options={[0, 1, 2, 3].map(value => ({
+                            value: String(value), label: value === 0 ? t('car.off') : t('car.fingers', { count: value }),
+                        }))}
+                    />
                 </label>
             ))}
             <label className="flex justify-between gap-4">
@@ -54,13 +49,13 @@ export default function CarPlaybackSettings() {
             <label className="flex flex-col gap-2">
                 <span>{t('car.spectrum')}</span>
                 <span className="text-xs opacity-60">{t('car.spectrumHint')}</span>
-                <button type="button" className="px-3 py-2 rounded-lg bg-white/10" onClick={async () => {
+                <button type="button" className="px-3 py-2 rounded-lg bg-white/10" onClick={() => { void (async () => {
                     if (preferences.spectrumEnabled) preferences.setPreference('spectrumEnabled', false);
                     else {
                         const result = await carSpectrum.permission().catch(() => ({granted: false}));
                         preferences.setPreference('spectrumEnabled', result.granted);
                     }
-                }}>{t(preferences.spectrumEnabled ? 'car.disableSpectrum' : 'car.enableSpectrum')}</button>
+                })(); }}>{t(preferences.spectrumEnabled ? 'car.disableSpectrum' : 'car.enableSpectrum')}</button>
             </label>
             <p className="text-xs opacity-60">{t('car.gestureHint')}</p>
             <button

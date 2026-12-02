@@ -5,8 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const {createPrivateStore} = require('../mobile/runtime/privateStore.cjs');
 const {createPrivateStorage} = require('../mobile/runtime/privateStorage.cjs');
-const {createSessionRepository,SESSION_KEY} = require('../electron/qishui/session.cjs');
-const {createQishuiApiBridge} = require('../electron/qishui/qishuiApiBridge.cjs');
+const {createSessionRepository,SESSION_KEY} = require('../sources/qishui/main/session.cjs');
+const {createQishuiApiBridge} = require('../sources/qishui/main/qishuiApiBridge.cjs');
 const {createQishuiGuard} = require('../mobile/runtime/node_modules/qishui-music-api/src/protocol.cjs');
 
 // Check the real protocol package and Android persistence under the same Node 18 major as the APK.
@@ -64,6 +64,13 @@ test('packaged private listener exposes Qishui only through authenticated native
         const result=await (await fetch(base+'/request',{method:'POST',headers,
             body:JSON.stringify({provider:'qishui',endpoint:'/login_status',method:'POST',payload:'{}'})})).json();
         assert.deepEqual(result,{data:{ok:true,data:null}});
+        const qq = await (await fetch(base+'/request',{method:'POST',headers,
+            body:JSON.stringify({provider:'qq',endpoint:'/login/channels'})})).json();
+        assert.equal(qq.data.status,200,'QQ 3.3.9 must load and expose its local channels on Node 18');
+        const kg = await (await fetch(base+'/request',{method:'POST',headers,
+            body:JSON.stringify({provider:'kugou',endpoint:'/unsupported_folia_fixture',method:'POST',payload:'{}'})})).json();
+        assert.equal(kg.data.ok,false,'KuGou errors retain the Folium bridge envelope');
+
     } finally {child.kill();await closed;fs.rmSync(folder,{recursive:true,force:true});}
 });
 

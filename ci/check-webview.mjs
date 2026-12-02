@@ -57,7 +57,8 @@ if (webViewMajor >= 95) {
     const network = {};
     for (const provider of ['netease','kugou']) {
       try {
-        const result = await request(provider,'/login/qr/key');
+        const raw = await request(provider,'/login/qr/key');
+        const result = { data: raw.data?.ok ? raw.data.data : raw.data };
         network[provider] = {key:Boolean(result.data?.data?.unikey || result.data?.data?.qrcode), code:result.data?.code, diagnostic:result.data?.diagnostic, file:result.data?.file, message: typeof result.data?.msg === 'string' ? result.data.msg.replace(/https?:[^ ]+/g,'[host]').slice(0,160) : undefined};
       } catch { network[provider] = false; }
     }
@@ -81,11 +82,11 @@ if (webViewMajor >= 95) {
     history.replaceState(state, '', '#player');
     dispatchEvent(new PopStateEvent('popstate', {state}));
     await delay(1000);
-    const back = document.querySelector('button[aria-label="返回选歌"]');
+    const back = document.querySelector('button[data-car-back]');
     if (!back || back.getBoundingClientRect().width < 80) throw new Error('Missing visible Android back button');
     back.click();
     await delay(1000);
-    if (document.querySelector('button[aria-label="返回选歌"]')) throw new Error('Back action did not leave player');
+    if (document.querySelector('button[data-car-back]')) throw new Error('Back action did not leave player');
     const media = {};
     // Exercise authorized provider streams, including a KuGou public preview, rather than a generic MP3.
     for (const provider of ['netease','kugou']) {
@@ -101,11 +102,36 @@ if (webViewMajor >= 95) {
           const result = await request(provider, provider === 'netease'
             ? '/song/url/v1?id=1909126284&level=standard'
             : '/song/url?hash=B04ED0F01ABBB62B9D22EC4616ED8AFE&quality=128&free_part=1');
-          body = result.data?.body ?? result.data;
+          body = result.data?.body ?? (result.data?.ok ? result.data.data : result.data);
           const candidates = provider === 'netease' ? body?.data?.[0]?.url : (body?.data?.url ?? body?.url);
           source = (Array.isArray(candidates) ? candidates : [candidates]).find(value => typeof value === 'string' && /^https?:/.test(value));
           if (source) break;
           await delay(1500);
+        }
+        if (!source && provider === 'kugou') {
+          const search = await request('kugou','/search?keywords='+encodeURIComponent('平凡之路')+'&pagesize=10&page=1');
+          const raw = search.data?.ok ? search.data.data : search.data;
+          const rows = raw?.data?.lists || raw?.data?.data?.lists || raw?.lists || [];
+          const hashes = [...new Set(rows.map(row=>row.FileHash || row.hash || row.fileHash).filter(hash=>typeof hash==='string' && /^[a-f0-9]{32}$/i.test(hash)))].slice(0,5);
+          checked.searchCandidates=hashes.length;
+          for (const hash of hashes) {
+            const result = await request('kugou','/song/url?hash='+hash+'&quality=128&free_part=1');
+            body=result.data?.ok ? result.data.data : result.data;
+            const urls=body?.data?.url ?? body?.url;
+            source=(Array.isArray(urls)?urls:[urls]).find(value=>typeof value==='string' && /^https?:/.test(value));
+            if(source){checked.fixture='Current public search result, platform-issued preview';break;}
+          }
+        }
+        if (!source && provider === 'kugou') {
+          checked.primaryMessage = typeof body?.message === 'string' ? body.message.slice(0,240) : undefined;
+          const fallback = await window.Capacitor.nativePromise('EmbeddedMusic','request',{
+            provider:'kugou',endpoint:'/folia_legacy_play_info',method:'POST',payload:JSON.stringify({args:['B04ED0F01ABBB62B9D22EC4616ED8AFE']})
+          });
+          let legacy;try{legacy=JSON.parse(fallback.data?.bodyText || '{}');}catch{}
+          const urls=legacy?.url || legacy?.data?.url || legacy?.backup_url;
+          source=(Array.isArray(urls)?urls:[urls]).find(value=>typeof value==='string' && /^https?:/.test(value));
+          checked.legacyStatus=fallback.data?.status;
+          if(source)checked.fixture='Platform legacy play-info fallback (also used by source core)';
         }
         if (!source) { checked.code = body?.code ?? body?.status; checked.diagnostic = body?.diagnostic; checked.frames = body?.frames; checked.detail = body?.detail; checked.upstreamCode = body?.upstreamCode; checked.httpStatus = body?.httpStatus; checked.itemCode = body?.data?.[0]?.code; checked.fee = body?.data?.[0]?.fee; throw new Error('No provider stream'); }
         if (provider === 'kugou') sessionStorage.setItem('ci-public-kugou-preview', JSON.stringify({source,at:Date.now()}));

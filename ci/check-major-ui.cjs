@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const { chromium } = require(process.env.FOLIA_LEGACY_PLAYWRIGHT || '@playwright/test');
 
 // The production build and synthetic upstream probes have different roles; neither substitutes for native audio checks.
-const modes = ['classic','cadenza','partita','fume','cappella','tilt','claddagh','monet','diorama','pendolo','lumiere','sonnet','still','tempera','hanabi','machi','nebbia'];
+const modes = ['classic','cadenza','partita','fume','cappella','tilt','claddagh','monet','diorama','pendolo','lumiere','sonnet','still','tempera','hanabi','machi','nebbia','metaphor'];
 const out = process.env.FOLIA_UI_OUTPUT || 'artifacts/major-ui';
 // Software-rendered Chromium95 plus the full responsive suite needs a bounded 15-minute budget.
 const deadline = setTimeout(() => { console.error('Chromium95 UI suite exceeded its 15-minute budget'); process.exit(1); }, 900000);
@@ -63,10 +63,11 @@ const deadline = setTimeout(() => { console.error('Chromium95 UI suite exceeded 
             const errors=[];page.on('pageerror',e=>errors.push(e.message));
             page.on('console',message=>{
                 const text=message.text();
-                if(mode==='nebbia' && text.startsWith('[Nebbia]')) {console.log(text);if(/failed/.test(text))errors.push(text);}
+                if((mode==='nebbia' && text.startsWith('[Nebbia]')) || (mode==='metaphor' && text.startsWith('[Metaphor]'))) {console.log(text);if(/failed/.test(text))errors.push(text);}
             });
             await page.goto(`${base}/dev-probe.html?probe=visualizerMemory&vis=${mode}&lines=24&speed=2&start=3`,{waitUntil:'domcontentloaded'});
             await page.waitForSelector(`[data-probe-mode="${mode}"]`,{state:'attached',timeout:120000});
+            if(mode==='metaphor')await page.waitForSelector('[data-probe-mode="metaphor"] canvas',{timeout:60000});
             if(mode==='nebbia')await page.waitForFunction(()=>document.querySelector('[data-probe-mode="nebbia"] canvas') && !document.querySelector('[data-picture-arriving]'),undefined,{timeout:120000});
             const pixi = mode === 'machi' ? await require('./check-machi-draw.cjs')(page) : ['lumiere','sonnet','tempera'].includes(mode)
                 ? await require('./check-pixi-draw.cjs')(page) : null;
