@@ -220,17 +220,19 @@ const USER_ORIGIN: AudioEqualizerChangeOrigin = { kind: 'user' };
 const COMMAND_ORIGIN: AudioEqualizerChangeOrigin = { kind: 'command' };
 const HOST_ORIGIN: AudioEqualizerChangeOrigin = { kind: 'host' };
 
+const CAR_NATIVE_GAIN_KEY = 'car_native_gain_v1';
+
 const readStoredVolume = () => {
     if (typeof window === 'undefined') {
         return 1;
     }
 
     let saved = readStoredString('player_volume');
-    if (isCapacitorAndroid() && readStoredString('car_native_gain_v1') !== 'true') {
+    if (isCapacitorAndroid() && readStoredString(CAR_NATIVE_GAIN_KEY) !== 'true') {
         const previous = Number(saved ?? 0.2);
         saved = String(Number.isFinite(previous) ? Math.min(0.2, Math.max(0, previous)) : 0.2);
         setStoredString('player_volume', saved);
-        setStoredString('car_native_gain_v1', 'true');
+        setStoredString(CAR_NATIVE_GAIN_KEY, 'true');
     }
     const parsed = saved !== null ? parseFloat(saved) : 1;
     return Number.isFinite(parsed) ? parsed : 1;
